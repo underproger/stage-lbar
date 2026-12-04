@@ -1037,6 +1037,10 @@
      старый дизайн тоже резал — pthumb 458×400), старые шаблоны (курс, удаление тату — CSS как был).
      На проде (архив файлов 04.12): `lb-courses.tpl` — версия до шага 65 (сортировка без id) — передан заново; лишние файлы
      lb-tzequip / lb-tzprice / lb-tzteam.tpl (в архиве с шага 60) — можно удалить.
+   - v1.54.1 (шаг 80, после проверки пользователем lbar.ro/servicii): «Услуги» (lb.hubCard, RO / RU / EN) — у трёх услуг главной те же
+     целые фото 4:5, что на главной (`service-*-v2*.webp`, srcset; прежние service-*.webp больше нигде не выводятся), рамка фото hub —
+     без пропорции: каждое фото в своих пропорциях (`aspect-ratio: auto`, img `height: auto`; нет фото — квадратная подложка через :has).
+     Цена: в ряду на компьютере фото разной высоты (лазер 637×689 ниже трёх 4:5) — заголовки карточек в первом ряду не на одной линии.
 
 SQL-патчи, отданные пользователю: `lbar-full-stage-2026-11-06.sql.gz` (исходный дамп + адреса стейджа + шапка/баннер), `stage-lbar-02-about.sql`,
 `stage-lbar-03-services.sql`, `stage-lbar-04-implica.sql` (новый чанк `lb-implica` id 274 + шаблон «Главная»),
@@ -1113,10 +1117,11 @@ SQL-патчи, отданные пользователю: `lbar-full-stage-2026
 `lbar-77-tz-examples.sql` (чанки Redesign — версия 1.53.0, TV tz_price_examples и его значения у 625 / 321 / 1625; файлы — см. шаг 77, картинки /images/tz-examples/) — после 76.
 `lbar-78-tz-names.sql` (чанки Redesign — версия 1.53.0, TV tz_price_examples — подписи полей и значения у 625 / 321 / 1625) — после 77.
 `lbar-79-cards-photo.sql` (чанки Redesign — версия 1.54.0, lb.serviceCard) — после 78.
+`lbar-80-hub-photo.sql` (чанки Redesign — версия 1.54.1, lb.hubCard) — после 79.
 `stage-lbar-47-about.sql` (новые чанки lb-ahero / lb-astory / lb-asteps / lb-avalues / lb-aculise / lb-areasons, **новый шаблон «О нас»**
 + доступ к TV, **template у 102 / 298 / 1102**, **TV migx_questions / title-bl-faq у 102 / 298 / 1102**; версия 1.34.0;
 файлы — `about-me-v2.webp`, `about-procedure.webp`, `about-avatar.webp`, лексиконы, CSS / JS).
-Патчи проверены импортом. После 79 БД **не менялась** (кроме локальной настройки phpThumb выше).
+Патчи проверены импортом. После 80 БД **не менялась** (кроме локальной настройки phpThumb выше).
 
 ## 5. Следующий шаг — по решению пользователя
 
