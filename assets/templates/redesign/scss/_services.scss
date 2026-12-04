@@ -102,10 +102,11 @@
 		}
 	}
 
+	// фото — целиком, 4:5 (шаг 79: было высотой vw(428) — фото обрезалось; как в старом дизайне — без обрезки)
 	&__img {
 		position: relative;
 		display: block;
-		height: vw(428);
+		aspect-ratio: 4 / 5;
 		// левый нижний угол прямой: его закрывает «язычок» (иначе в скруглении просвечивает фон)
 		border-radius: vw(30) vw(30) vw(30) 0;
 		overflow: hidden;
@@ -233,8 +234,7 @@
 		border-radius: 24px;
 		box-shadow: 0 14px 30px rgba(150, 105, 80, .12);
 		&__img {
-			height: auto;
-			aspect-ratio: 442 / 330;
+			aspect-ratio: 4 / 5; // шаг 79: было 442 / 330 — фото услуг главной обрезалось сверху и снизу на четверть
 			border-radius: 24px 24px 24px 0;
 		}
 		&__body {
@@ -378,6 +378,7 @@
 }
 
 // ---------- общая страница «Услуги» (lb-subservices в режиме hub): все услуги — сетка по 4 ----------
+// фото — квадрат (шаг 79: было 4 / 3, на телефоне 442 / 330): фото услуг почти все квадратные — теперь видны целиком
 .lb-services--hub {
 	.lb-services__list {
 		display: grid;
@@ -385,14 +386,25 @@
 		row-gap: vw(40);
 	}
 	.lb-scard__img {
-		aspect-ratio: 4 / 3;
+		aspect-ratio: 1;
 	}
 	@include mobile {
 		.lb-services__list {
 			display: flex;
 		}
-		.lb-scard__img {
-			aspect-ratio: 442 / 330;
-		}
+	}
+}
+
+// ---------- планшет (600–1024): карточки услуг по две в ряд (шаг 79: фото теперь целиком — во всю ширину были бы огромными) ----------
+// нечётная последняя карточка (у главной их три) — по центру, шириной в колонку
+@media (min-width: 600px) and (max-width: #{$bp-mobile}) {
+	.lb-services .lb-services__list {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.lb-services .lb-scard:last-child:nth-child(odd) {
+		grid-column: 1 / -1;
+		justify-self: center;
+		width: calc(50% - 9px);
 	}
 }

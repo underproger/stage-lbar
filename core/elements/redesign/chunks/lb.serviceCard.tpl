@@ -1,11 +1,16 @@
-{* Карточка услуги (pdoResources tpl). Фото — из макета для трёх услуг главной, для остальных — TV im-category. *}
+{* Карточка услуги (pdoResources tpl). Фото трёх услуг главной — целые фото 4:5, как в старом дизайне (шаг 79: вместо обрезанных
+   фото из макета), для остальных — TV im-category. *}
 {$_modx->lexicon->load('babel:translate')}
 {set $map = [2 => 'brows', 303 => 'brows', 1002 => 'brows', 162 => 'eyeliner', 317 => 'eyeliner', 1162 => 'eyeliner', 167 => 'lips', 319 => 'lips', 1167 => 'lips']}
 {set $title = $_pls['tv.title-bl2'] ?: $menutitle ?: $pagetitle}
-{set $src = $map[$id] ? ('/assets/templates/redesign/img/service-' ~ $map[$id] ~ '.webp') : $_pls['tv.im-category']}
+{set $img = '/assets/templates/redesign/img/service-' ~ $map[$id] ~ '-v2'}
 <article class="lb-scard">
     <a class="lb-scard__img" href="{$uri}" aria-label="{$title | escape}">
-        <img src="{$src}" alt="{($_pls['tv.alt-im-category'] ?: $title) | escape}" width="498" height="483" loading="lazy" decoding="async">
+        {if $map[$id]}
+        <img src="{$img}-480.webp" srcset="{$img}-480.webp 480w, {$img}.webp 806w" sizes="(max-width: 1024px) 92vw, 22vw" alt="{($_pls['tv.alt-im-category'] ?: $title) | escape}" width="480" height="600" loading="lazy" decoding="async">
+        {else}
+        <img src="{$_pls['tv.im-category']}" alt="{($_pls['tv.alt-im-category'] ?: $title) | escape}" width="480" height="600" loading="lazy" decoding="async">
+        {/if}
     </a>
     <div class="lb-scard__body">
         <div class="lb-scard__num" aria-hidden="true">{$idx < 10 ? '0' : ''}{$idx}</div>

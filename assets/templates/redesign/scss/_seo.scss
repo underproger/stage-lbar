@@ -446,10 +446,8 @@ $seo-max-h3: 16;
 	.lb-seo__img {
 		display: block;
 		width: vw(560);
-		height: auto;
-		max-height: vw(460);
+		height: auto; // фото целиком (шаг 79: max-height vw(460) обрезал квадратные фото — отзывы, портфолио, маникюр…)
 		border-radius: vw(30);
-		object-fit: cover;
 		box-shadow: 0 vw(24) vw(54) rgba(130, 90, 66, .14), 0 0 0 vw(6) rgba(255, 255, 255, .7);
 	}
 	.lb-seo__side {
@@ -480,7 +478,6 @@ $seo-max-h3: 16;
 	@include mobile {
 		.lb-seo__img {
 			width: 100%;
-			max-height: none;
 			margin-bottom: 26px;
 			border-radius: 20px;
 			box-shadow: 0 14px 30px rgba(130, 90, 66, .14);
