@@ -717,10 +717,7 @@
 					mtl.to(path, { strokeDashoffset: 0, duration: k ? 1.6 : 2.2, ease: 'power2.inOut' }, k ? 0.9 : 0.1);
 				});
 			}
-			// фото чуть смещается при прокрутке (глубина)
-			if (mdesk) {
-				gsap.to(master.querySelector('.lb-master__photo img'), { yPercent: -4, ease: 'none', scrollTrigger: { trigger: master, start: 'top bottom', end: 'bottom top', scrub: true } });
-			}
+			// шаг 81: параллакс фото при прокрутке убран (scrub — пересчёт на каждом кадре прокрутки, сайт тормозил)
 		});
 
 		var portfolio = document.querySelector('.lb-portfolio');
@@ -1029,12 +1026,7 @@
 		aAdd('.lb-ahero__spark', { scale: 0, rotation: -120, transformOrigin: '50% 50%', duration: 1.3, ease: 'back.out(2)', clearProps: 'transform' }, 1.3);
 		var ticker = document.querySelector('.lb-ticker');
 		if (ticker) atl.from(ticker, { opacity: 0, y: 20, duration: 1.4, clearProps: 'transform' }, 1.1);
-		// фото и контур года чуть смещаются при прокрутке
-		if (isDesktop() && window.ScrollTrigger) {
-			window.gsap.registerPlugin(window.ScrollTrigger);
-			window.gsap.to(ahero.querySelector('.lb-ahero__photo img'), { yPercent: 6, ease: 'none', scrollTrigger: { trigger: ahero, start: 'top top', end: 'bottom top', scrub: true } });
-			window.gsap.to(ahero.querySelector('.lb-ahero__year'), { xPercent: 6, ease: 'none', scrollTrigger: { trigger: ahero, start: 'top top', end: 'bottom top', scrub: true } });
-		}
+		// шаг 81: параллакс фото и контура года при прокрутке убран (scrub на каждом кадре прокрутки)
 	}
 
 	/* ---------- 404 и «Спасибо» (lb-msg): интро ---------- */
@@ -1084,43 +1076,8 @@
 		.from(q('.lb-card'), { y: 60, opacity: 0, duration: 1.4, stagger: 0.12, clearProps: 'transform' }, 1.0)
 		.from(q('.lb-hero__deco'), { opacity: 0, duration: 1.6, ease: 'power2.out' }, 1.4);
 
-	// параллакс (курсор, прокрутка) — следующей задачей, не в одной с интро (шаг 70: короче задача при загрузке)
-	setTimeout(function () {
-		if (isDesktop()) {
-			// лёгкий параллакс за курсором: мастер и карточки (фон, линии и искры на них не двигаем — они совпадают с фоном)
-			var master = hero.querySelector('.lb-hero__master');
-			var qx = gsap.quickTo(master, 'x', { duration: 1.8, ease: 'power3.out' });
-			var qy = gsap.quickTo(master, 'y', { duration: 1.8, ease: 'power3.out' });
-			var cards = hero.querySelector('.lb-hero__cards');
-			var cx = cards && gsap.quickTo(cards, 'x', { duration: 1.4, ease: 'power3.out' });
-			var cy = cards && gsap.quickTo(cards, 'y', { duration: 1.4, ease: 'power3.out' });
-			hero.addEventListener('mousemove', function (e) {
-				var r = hero.getBoundingClientRect();
-				var dx = (e.clientX - r.left) / r.width - 0.5;
-				var dy = (e.clientY - r.top) / r.height - 0.5;
-				qx(dx * 10); qy(dy * 6);
-				if (cards) { cx(dx * 16); cy(dy * 12); }
-			});
-			hero.addEventListener('mouseleave', function () {
-				qx(0); qy(0);
-				if (cards) { cx(0); cy(0); }
-			});
-		}
-
-		// фон уезжает медленнее при прокрутке
-		if (window.ScrollTrigger) {
-			gsap.to(hero.querySelector('.lb-hero__scene'), {
-				yPercent: 12,
-				ease: 'none',
-				scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true }
-			});
-			gsap.to(hero.querySelector('.lb-hero__content'), {
-				yPercent: -6,
-				ease: 'none',
-				scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true }
-			});
-		}
-	}, 0);
+	/* шаг 81: параллакс баннера убран — за курсором (мастер и карточки догоняли мышь, GSAP-анимация на каждом движении) и при прокрутке
+	   (фон и текст смещались на каждом кадре прокрутки, scrub). Остаётся только вступительная анимация. */
 })();
 
 /* ---------- Доступность сторонних виджетов (шаг 58, PageSpeed) ----------

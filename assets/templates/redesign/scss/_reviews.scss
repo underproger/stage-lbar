@@ -112,8 +112,7 @@ $rv-gold: #d29a3e;
 		border-radius: 999px;
 		background: linear-gradient(180deg, rgba(255, 253, 251, .7), rgba(255, 250, 246, .5));
 		box-shadow: 0 vw(12) vw(30) rgba(140, 100, 76, .07), inset 0 1px 0 rgba(255, 255, 255, .8);
-		-webkit-backdrop-filter: blur(6px);
-		backdrop-filter: blur(6px);
+		// шаг 81: без размытия подложки (backdrop-filter) — под карточкой ровный фон, разницы не видно, а размытие пересчитывалось на каждом кадре прокрутки
 	}
 	&__google {
 		display: flex;

@@ -137,8 +137,7 @@ $fq-copper: #a87856;
 		border-radius: vw(30);
 		background: linear-gradient(180deg, rgba(255, 253, 251, .62), rgba(255, 250, 246, .42));
 		box-shadow: 0 vw(14) vw(34) rgba(140, 100, 76, .06), inset 0 1px 0 rgba(255, 255, 255, .85);
-		-webkit-backdrop-filter: blur(8px);
-		backdrop-filter: blur(8px);
+		// шаг 81: без размытия подложки (backdrop-filter) — под карточкой ровный фон, разницы не видно, а размытие пересчитывалось на каждом кадре прокрутки
 		transition: background-color .5s, box-shadow .6s $ease-expo, border-color .5s;
 		// медная линия слева у открытого вопроса
 		&::before {

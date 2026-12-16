@@ -153,8 +153,7 @@ $ct-tile: #f2e4d9;
 		margin-bottom: vw(-9);
 		border-radius: vw(58);
 		background: linear-gradient(160deg, rgba(255, 252, 249, .62) 0%, rgba(250, 241, 235, .5) 100%);
-		-webkit-backdrop-filter: blur(16px);
-		backdrop-filter: blur(16px);
+		// шаг 81: без размытия подложки (backdrop-filter) — под карточкой ровный фон, разницы не видно, а размытие пересчитывалось на каждом кадре прокрутки
 		box-shadow: 0 vw(36) vw(80) rgba(120, 80, 58, .12), inset 0 0 0 1.5px rgba(255, 255, 255, .75);
 	}
 	&__list {

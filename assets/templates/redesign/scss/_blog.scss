@@ -91,8 +91,7 @@ $bl-ink: #2f1f18;
 		border-radius: vw(34);
 		background: linear-gradient(180deg, rgba(255, 253, 251, .7), rgba(255, 250, 246, .45));
 		box-shadow: 0 vw(18) vw(44) rgba(140, 100, 76, .08), inset 0 1px 0 rgba(255, 255, 255, .85);
-		-webkit-backdrop-filter: blur(8px);
-		backdrop-filter: blur(8px);
+		// шаг 81: без размытия подложки (backdrop-filter) — под карточкой ровный фон, разницы не видно, а размытие пересчитывалось на каждом кадре прокрутки
 		transition: translate .7s $ease-expo, box-shadow .7s $ease-expo;
 		@include hover {
 			translate: 0 vw(-8);
@@ -266,8 +265,6 @@ $bl-ink: #2f1f18;
 			padding: 10px 10px 22px;
 			border-radius: 24px;
 			scroll-snap-align: start;
-			-webkit-backdrop-filter: none;
-			backdrop-filter: none;
 			background: rgba(255, 252, 249, .8);
 		}
 		&__img {

@@ -130,8 +130,7 @@ $im-bg: #f4ebe7;
 			0 vw(4) vw(10) rgba(140, 95, 72, .05),
 			inset 0 0 0 1px rgba(255, 255, 255, .55),
 			inset 0 vw(2) vw(3) rgba(255, 255, 255, .6);
-		-webkit-backdrop-filter: blur(6px);
-		backdrop-filter: blur(6px);
+		// шаг 81: без размытия подложки (backdrop-filter) — под карточкой ровный фон, разницы не видно, а размытие пересчитывалось на каждом кадре прокрутки
 		transition: translate .7s $ease-expo, box-shadow .7s $ease-expo, background-color .5s;
 		& + & {
 			margin-top: vw(18);
@@ -399,8 +398,6 @@ $im-bg: #f4ebe7;
 			min-height: 0;
 			padding: 14px 18px 16px 14px;
 			border-radius: 22px;
-			-webkit-backdrop-filter: none;
-			backdrop-filter: none;
 			background: rgba(255, 251, 249, .78);
 			box-shadow: 0 10px 26px rgba(140, 95, 72, .1), inset 0 0 0 1px rgba(255, 255, 255, .8);
 			& + & {
