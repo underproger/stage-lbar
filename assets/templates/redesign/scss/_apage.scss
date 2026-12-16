@@ -248,9 +248,7 @@ $ap-line: rgba(165, 102, 90, .24);
 		padding: vw(16) vw(22);
 		border: 1px solid rgba(255, 255, 255, .9);
 		border-radius: vw(22);
-		background: rgba(255, 255, 255, .62);
-		-webkit-backdrop-filter: blur(16px);
-		backdrop-filter: blur(16px);
+		background: rgba(255, 255, 255, .82); // шаг 82: без размытия подложки, фон плотнее (было .62 + blur 16px)
 	}
 	&__name {
 		display: block;
@@ -287,6 +285,10 @@ $ap-line: rgba(165, 102, 90, .24);
 		display: flex;
 		width: max-content;
 		animation: lb-ticker 70s linear infinite;
+	}
+	// шаг 82: вне экрана строка стоит (класс ставит redesign.js)
+	&.is-off &__track {
+		animation-play-state: paused;
 	}
 	&__list {
 		display: flex;

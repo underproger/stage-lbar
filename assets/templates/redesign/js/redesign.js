@@ -20,6 +20,43 @@
 		}, { rootMargin: '0px 0px 50% 0px' });
 		io.observe(el);
 	};
+	/* Шаг 82 («ещё облегчить анимацию»): все появления блоков и вступления первых экранов идут через mk() — облегчённая шкала GSAP.
+	   lite() из параметров каждой анимации оставляет только прозрачность и сдвиг: сдвиг — не больше 24 px (yPercent / xPercent — до 20,
+	   «выезд» строки заголовка из маски, 100+, — как есть), длительность — до 0,7 с, stagger — до 0,06, плавность — power2.out;
+	   масштаб, поворот, clip-path, «прорисовка» линий (stroke-dashoffset) и счётчики отбрасываются — это перерисовка на каждом кадре
+	   или крупные слои (фон блока, фото). Позиции на шкале — ×0,45: блок «собирается» быстрее. Триггер прокрутки срабатывает один раз
+	   и снимается. Описания анимаций ниже оставлены как были — тяжёлое отбрасывает lite(). */
+	var LITE_DROP = { scale: 1, scaleX: 1, scaleY: 1, rotation: 1, transformOrigin: 1, ease: 1, duration: 1, stagger: 1 };
+	var lite = function (v) {
+		if (v.clipPath || v.strokeDashoffset !== undefined || v.strokeDasharray !== undefined) return null;
+		var o = {}, move = false;
+		for (var k in v) {
+			if (LITE_DROP[k]) continue;
+			var x = v[k];
+			if ((k === 'x' || k === 'y') && typeof x === 'number') x = Math.max(-24, Math.min(24, x));
+			if ((k === 'xPercent' || k === 'yPercent') && typeof x === 'number' && Math.abs(x) < 100) x = Math.max(-20, Math.min(20, x));
+			if (k === 'opacity' || k === 'x' || k === 'y' || k === 'xPercent' || k === 'yPercent') move = true;
+			o[k] = x;
+		}
+		if (!move) return null;
+		o.duration = Math.min(v.duration || 0.5, 0.7);
+		if (v.stagger) o.stagger = Math.min(v.stagger, 0.06);
+		o.ease = 'power2.out';
+		return o;
+	};
+	var mk = function (trigger, start, extra) {
+		var cfg = { defaults: { ease: 'power2.out' } };
+		if (trigger) cfg.scrollTrigger = { trigger: trigger, start: start, once: true };
+		if (extra) Object.keys(extra).forEach(function (k) { cfg[k] = extra[k]; });
+		var tl = window.gsap.timeline(cfg);
+		var at = function (p) { return typeof p === 'number' ? p * 0.45 : p; };
+		var w = {
+			from: function (t, v, p) { var l = lite(v); if (l) tl.from(t, l, at(p)); return w; },
+			fromTo: function () { return w; }, // clip-path и «прорисовка» — элемент сразу в конечном виде
+			to: function () { return w; } // «прорисовка» линий, счётчик — без анимации
+		};
+		return w;
+	};
 
 	/* ---------- Шапка: состояние после прокрутки ---------- */
 	if (header) {
@@ -268,7 +305,7 @@
 			var next = [].slice.call(rvCar.querySelectorAll('.lb-rcard.is-more'), 0, STEP);
 			next.forEach(function (c) { c.classList.remove('is-more'); });
 			if (next.length && !reduce && window.gsap) {
-				window.gsap.from(next, { y: 40, opacity: 0, duration: 1, stagger: 0.04, ease: 'expo.out', clearProps: 'transform,opacity' });
+				window.gsap.from(next, { y: 20, opacity: 0, duration: 0.5, stagger: 0.03, ease: 'power2.out', clearProps: 'transform,opacity' }); // шаг 82: короче и ближе
 			}
 			sync();
 			if (window.ScrollTrigger) window.ScrollTrigger.refresh();
@@ -545,7 +582,7 @@
 			var next = [].slice.call(hidden(), 0, 16);
 			next.forEach(function (el) { el.classList.remove('lb-gallery__item--more'); });
 			if (next.length && !reduce && window.gsap) {
-				window.gsap.from(next, { y: 40, opacity: 0, duration: 1, stagger: 0.035, ease: 'expo.out', clearProps: 'transform,opacity' });
+				window.gsap.from(next, { y: 20, opacity: 0, duration: 0.5, stagger: 0.03, ease: 'power2.out', clearProps: 'transform,opacity' }); // шаг 82: короче и ближе
 			}
 			sync();
 			if (window.ScrollTrigger) window.ScrollTrigger.refresh();
@@ -642,7 +679,7 @@
 		// анимации блоков создаются лениво — см. lazy() в начале файла (шаг 70)
 		var about = document.querySelector('.lb-about');
 		lazy(about, function () {
-			var tl = gsap.timeline({ defaults: { ease: 'expo.out' }, scrollTrigger: { trigger: about, start: 'top 72%' } });
+			var tl = mk(about, 'top 72%');
 			tl.from(about.querySelector('.lb-about__bg'), { opacity: 0, y: 40, duration: 1.6, ease: 'power3.out', clearProps: 'transform' }, 0)
 				.from(about.querySelectorAll('.lb-about__t1, .lb-about__t2, .lb-about__textwrap'), { y: 40, opacity: 0, duration: 1.3, stagger: 0.1, clearProps: 'transform' }, 0.15)
 				.from(about.querySelectorAll('.lb-about__item'), { x: -30, opacity: 0, duration: 1.2, stagger: 0.1, clearProps: 'transform' }, 0.5)
@@ -652,7 +689,7 @@
 		lazy(price, function () {
 			var pq = function (s) { return price.querySelectorAll(s); };
 			var pdesk = isDesktop();
-			var ptl = gsap.timeline({ defaults: { ease: 'expo.out' }, scrollTrigger: { trigger: price, start: 'top 70%' } });
+			var ptl = mk(price, 'top 70%');
 			ptl.from(pq('.lb-price__lin'), { yPercent: 105, duration: 1.5, stagger: 0.12 }, 0)
 				.from(pq('.lb-price__cta'), { y: 26, opacity: 0, duration: 1.2, clearProps: 'transform' }, 0.5);
 			// вводного текста может не быть (пустой TV table-bl7, напр. в RU)
@@ -665,7 +702,7 @@
 		// блоки с формой: «Консультация» (.lb-consult) и «Запись на процедуру» (.lb-book) — одинаковая анимация
 		formBlocks.forEach(function (sec) { lazy(sec, function () {
 			var b = sec.classList.contains('lb-book') ? 'lb-book' : 'lb-consult';
-			var ctl = gsap.timeline({ defaults: { ease: 'expo.out' }, scrollTrigger: { trigger: sec, start: 'top 72%' } });
+			var ctl = mk(sec, 'top 72%');
 			var add = function (sel, from, at, to) {
 				var els = sec.querySelectorAll(sel);
 				if (!els.length) return;
@@ -682,65 +719,43 @@
 			var iq = function (s) { return implica.querySelectorAll(s); };
 			var arc = implica.querySelector('.lb-implica__arcline');
 			var desk = isDesktop();
-			var itl = gsap.timeline({ defaults: { ease: 'expo.out' }, scrollTrigger: { trigger: implica, start: 'top 70%' } });
+			var itl = mk(implica, 'top 70%');
 			itl.from(implica.querySelector('.lb-implica__bg'), { opacity: 0, duration: 1.6, ease: 'power2.out' }, 0)
 				.from(implica.querySelector('.lb-implica__bg img'), { scale: 1.06, duration: 2.4, ease: 'power3.out', clearProps: 'transform' }, 0)
 				.from(iq('.lb-implica__lin'), { yPercent: 105, duration: 1.5, stagger: 0.12 }, 0.25)
 				.from(iq('.lb-implica__item'), { x: desk ? 120 : 0, y: desk ? 0 : 30, opacity: 0, duration: 1.4, stagger: 0.16, clearProps: 'transform' }, 0.55)
 				.from(iq('.lb-implica__ic svg'), { scale: 0.4, rotation: -25, opacity: 0, duration: 1.2, stagger: 0.16, ease: 'back.out(2)', clearProps: 'transform' }, 0.85)
 				.from(iq('.lb-implica__btns > *'), { y: 26, opacity: 0, duration: 1.2, stagger: 0.1, clearProps: 'transform' }, 1.05);
-			if (desk && arc && arc.getTotalLength) {
-				var len = arc.getTotalLength();
-				gsap.set(arc, { strokeDasharray: len, strokeDashoffset: len });
-				itl.to(arc, { strokeDashoffset: 0, duration: 2, ease: 'power2.inOut' }, 0.3)
-					.from(iq('.lb-implica__dot'), { scale: 0, duration: 0.9, stagger: 0.32, ease: 'back.out(3)', clearProps: 'transform' }, 0.75);
-			}
+			// шаг 82: «прорисовка» дуги и появление точек убраны (stroke-dashoffset — перерисовка каждый кадр)
 		});
 
 		var master = document.querySelector('.lb-master');
 		lazy(master, function () {
 			var mq = function (s) { return master.querySelectorAll(s); };
 			var mdesk = isDesktop();
-			var mtl = gsap.timeline({ defaults: { ease: 'expo.out' }, scrollTrigger: { trigger: master, start: 'top 70%' } });
+			var mtl = mk(master, 'top 70%');
 			mtl.from(master.querySelector('.lb-master__photo'), { y: mdesk ? 60 : 30, opacity: 0, duration: 1.8, ease: 'power3.out', clearProps: 'transform' }, 0)
 				.from(mq('.lb-master__title'), { y: 40, opacity: 0, duration: 1.4, clearProps: 'transform' }, 0.2)
 				.from(mq('.lb-master__item'), { y: 30, opacity: 0, duration: 1.2, stagger: 0.1, clearProps: 'transform' }, 0.45)
 				.from(mq('.lb-master__ic svg'), { scale: 0.4, rotation: -20, opacity: 0, duration: 1.1, stagger: 0.1, ease: 'back.out(2)', clearProps: 'transform' }, 0.65)
 				.from(mq('.lb-master__btn'), { y: 26, opacity: 0, duration: 1.2, clearProps: 'transform' }, 1);
-			var marc = master.querySelector('.lb-master__arc');
-			var msheen = master.querySelector('.lb-master__sheen');
-			if (mdesk && marc && marc.getTotalLength) {
-				[marc, msheen].forEach(function (path, k) {
-					if (!path) return;
-					var l = path.getTotalLength();
-					gsap.set(path, { strokeDasharray: l, strokeDashoffset: l });
-					mtl.to(path, { strokeDashoffset: 0, duration: k ? 1.6 : 2.2, ease: 'power2.inOut' }, k ? 0.9 : 0.1);
-				});
-			}
+			// шаг 82: «прорисовка» дуги и блика убрана (stroke-dashoffset — перерисовка каждый кадр)
 			// шаг 81: параллакс фото при прокрутке убран (scrub — пересчёт на каждом кадре прокрутки, сайт тормозил)
 		});
 
 		var portfolio = document.querySelector('.lb-portfolio');
 		lazy(portfolio, function () {
 			var pq = function (s) { return portfolio.querySelectorAll(s); };
-			var ptl = gsap.timeline({ defaults: { ease: 'expo.out' }, scrollTrigger: { trigger: portfolio, start: 'top 72%' } });
+			var ptl = mk(portfolio, 'top 72%');
 			ptl.from(pq('.lb-portfolio__lin'), { yPercent: 105, duration: 1.5, stagger: 0.12 }, 0)
 				.from(pq('.lb-portfolio__sub'), { y: 26, opacity: 0, duration: 1.2, clearProps: 'transform' }, 0.3)
 				.from(pq('.lb-gallery__item:not(.lb-gallery__item--more)'), { y: 60, opacity: 0, scale: 0.96, duration: 1.3, stagger: 0.06, clearProps: 'transform,opacity' }, 0.25)
 				.from(pq('.lb-portfolio__foot'), { y: 26, opacity: 0, duration: 1.1, clearProps: 'transform' }, 0.8);
-			var parcs = pq('.lb-portfolio__arc');
-			if (isDesktop()) {
-				[].forEach.call(parcs, function (path, k) {
-					if (!path.getTotalLength) return;
-					var l = path.getTotalLength();
-					gsap.set(path, { strokeDasharray: l, strokeDashoffset: l });
-					ptl.to(path, { strokeDashoffset: 0, duration: 2, ease: 'power2.inOut' }, 0.1 + k * 0.3);
-				});
-			}
+			// шаг 82: «прорисовка» дуг убрана (stroke-dashoffset — перерисовка каждый кадр)
 		});
 		lazy(reviews, function () {
 			var rq = function (s) { return reviews.querySelectorAll(s); };
-			var rtl = gsap.timeline({ defaults: { ease: 'expo.out' }, scrollTrigger: { trigger: reviews, start: 'top 68%' } });
+			var rtl = mk(reviews, 'top 68%');
 			var radd = function (sel, from, at) { var els = typeof sel === 'string' ? rq(sel) : sel; if (els.length) rtl.from(els, from, at); };
 			radd('.lb-reviews__bg', { opacity: 0, duration: 1.8, ease: 'power2.out' }, 0);
 			radd('.lb-reviews__lin', { yPercent: 105, duration: 1.5, stagger: 0.12 }, 0.1);
@@ -754,16 +769,11 @@
 			});
 			radd(vis, { y: 80, opacity: 0, duration: 1.5, stagger: 0.09, clearProps: 'transform' }, 0.55);
 			radd('.lb-reviews__nav, .lb-reviews__btns > *', { y: 26, opacity: 0, duration: 1.2, stagger: 0.08, clearProps: 'transform' }, 0.95);
-			var num = reviews.querySelector('.lb-reviews__num');
-			var val = num && parseFloat(num.textContent);
-			if (val) {
-				var o = { v: 0 };
-				rtl.to(o, { v: val, duration: 1.4, ease: 'power3.out', onUpdate: function () { num.textContent = o.v.toFixed(1); }, onComplete: function () { num.textContent = val.toFixed(1); } }, 0.6);
-			}
+			// шаг 82: «набегание» рейтинга от нуля убрано — число видно сразу, как в HTML
 		});
 		lazy(faq, function () {
 			var fq = function (s) { return faq.querySelectorAll(s); };
-			var ftl = gsap.timeline({ defaults: { ease: 'expo.out' }, scrollTrigger: { trigger: faq, start: 'top 70%' } });
+			var ftl = mk(faq, 'top 70%');
 			var fadd = function (sel, from, at, to) {
 				var els = fq(sel);
 				if (!els.length) return;
@@ -780,7 +790,7 @@
 		// «Статьи» и «Контакты»: одинаковая схема — заголовок, затем карточки / строки по очереди
 		var revealBlock = function (sec, start, steps) {
 			lazy(sec, function () {
-				var tl = gsap.timeline({ defaults: { ease: 'expo.out' }, scrollTrigger: { trigger: sec, start: start } });
+				var tl = mk(sec, start);
 				steps.forEach(function (st) {
 					var els = sec.querySelectorAll(st[0]);
 					if (!els.length) return;
@@ -861,8 +871,7 @@
 			};
 			var aEl = function (el, vars, start) {
 				lazy(el, function () {
-					vars.scrollTrigger = { trigger: el, start: start || 'top 85%' };
-					gsap.from(el, vars);
+					mk(el, start || 'top 85%').from(el, vars, 0);
 				});
 			};
 			// «Обо мне»
@@ -987,7 +996,7 @@
 	var shero = document.querySelector('.lb-shero');
 	if (shero && !reduce && typeof window.gsap !== 'undefined') {
 		var sq = function (s) { return shero.querySelectorAll(s); };
-		var stl = window.gsap.timeline({ defaults: { ease: 'expo.out' } });
+		var stl = mk(); // шаг 82: облегчённая шкала
 		var sAdd = function (sel, vars, pos) { var els = sq(sel); if (els.length) stl.from(els, vars, pos); };
 		sAdd('.lb-shero__frame', { xPercent: 6, opacity: 0, duration: 1.8, ease: 'power3.out', clearProps: 'transform' }, 0);
 		// фото — главный элемент первого экрана (LCP): без затухания (opacity 0 откладывала LCP до анимации, PageSpeed, шаг 67), только приближение
@@ -1009,7 +1018,7 @@
 	var ahero = document.querySelector('.lb-ahero');
 	if (ahero && !reduce && typeof window.gsap !== 'undefined') {
 		var aq = function (s) { return ahero.querySelectorAll(s); };
-		var atl = window.gsap.timeline({ defaults: { ease: 'expo.out' } });
+		var atl = mk(); // шаг 82: облегчённая шкала
 		var aAdd = function (sel, vars, pos, to) { var els = typeof sel === 'string' ? aq(sel) : sel; if (!els.length) return; if (to) atl.fromTo(els, vars, to, pos); else atl.from(els, vars, pos); };
 		aAdd('.lb-ahero__photo', { y: 50, duration: 1.7, ease: 'power3.out', clearProps: 'transform' }, 0); // LCP — без затухания (шаг 67)
 		aAdd('.lb-ahero__photo img', { scale: 1.12, duration: 2.4, ease: 'power3.out', clearProps: 'transform' }, 0);
@@ -1029,10 +1038,16 @@
 		// шаг 81: параллакс фото и контура года при прокрутке убран (scrub на каждом кадре прокрутки)
 	}
 
+	/* Шаг 82: бегущая строка «О нас» — бесконечная анимация; пока строки не видно, она стоит (.is-off → animation-play-state: paused) */
+	var tickEl = document.querySelector('.lb-ticker');
+	if (tickEl && 'IntersectionObserver' in window) {
+		new IntersectionObserver(function (en) { tickEl.classList.toggle('is-off', !en[0].isIntersecting); }).observe(tickEl);
+	}
+
 	/* ---------- 404 и «Спасибо» (lb-msg): интро ---------- */
 	var msg = document.querySelector('.lb-msg');
 	if (msg && !reduce && typeof window.gsap !== 'undefined') {
-		var mtl = window.gsap.timeline({ defaults: { ease: 'expo.out' } });
+		var mtl = mk(); // шаг 82: облегчённая шкала
 		var mAdd = function (sel, vars, pos, to) { var els = msg.querySelectorAll(sel); if (!els.length) return; if (to) mtl.fromTo(els, vars, to, pos); else mtl.from(els, vars, pos); };
 		mAdd('.lb-msg__bg', { opacity: 0, scale: 1.05, duration: 2.2, ease: 'power3.out', clearProps: 'transform' }, 0);
 		mtl.from(isDesktop() ? '.lb-header__logo, .lb-nav__list > li > .lb-nav__link, .lb-header__right' : '.lb-header__logo, .lb-header__right', { y: -24, opacity: 0, duration: 1.2, stagger: isDesktop() ? 0.035 : 0.08, clearProps: 'transform' }, 0.3);
@@ -1059,7 +1074,7 @@
 	var q = function (s) { return hero.querySelectorAll(s); };
 	var bg = hero.querySelector('.lb-hero__bg');
 
-	var tl = gsap.timeline({ defaults: { ease: 'expo.out' }, onComplete: function () { doc.classList.add('lb-anim-done'); } });
+	var tl = mk(null, null, { onComplete: function () { doc.classList.add('lb-anim-done'); } }); // шаг 82: облегчённая шкала
 	// фон с фото — главный элемент первого экрана (LCP): без затухания, только приближение (шаг 67)
 	tl.from(bg, { scale: 1.06, duration: 2.2, ease: 'power3.out', clearProps: 'transform' }, 0)
 		.from(q('.lb-hero__master'), { y: 50, opacity: 0, duration: 1.8, ease: 'power3.out', clearProps: 'transform' }, 0.25)
